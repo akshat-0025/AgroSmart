@@ -1,8 +1,4 @@
 
-  # Redesign Webpage Layout
-
-  This is a code bundle for Redesign Webpage Layout. The original project is available at https://www.figma.com/design/xOsC7DclfVUYAHe3MaVfQG/Redesign-Webpage-Layout.
-
   ## Running the code
 
   Run `npm i` to install the dependencies.
