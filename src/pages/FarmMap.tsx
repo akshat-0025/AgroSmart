@@ -90,7 +90,7 @@ export default function FarmMap({ farms }: FarmMapProps) {
                 <h3 className="font-bold text-base mb-1">{farm.name}</h3>
                 <p className="text-sm text-gray-600 mb-1">{farm.location}</p>
                 <p className="text-sm mb-1">
-                  <strong>Crops:</strong> {farm.crops.join(', ')}
+                  <strong>Crops:</strong> {farm.fields.map(f => f.cropType).join(', ')}
                 </p>
                 <p className="text-sm mb-2">
                   <strong>Status:</strong>{' '}

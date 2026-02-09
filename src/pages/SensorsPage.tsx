@@ -220,7 +220,7 @@ export default function SensorsPage() {
             <SelectTrigger className="bg-[#1a1a1a] border-gray-800 text-white">
               <SelectValue placeholder="All Sensor Types" />
             </SelectTrigger>
-            <SelectContent className="bg-[#1a1a1a] border-gray-800">
+            <SelectContent className="bg-[#1a1a1a] text-white border-gray-800">
               <SelectItem value="all" className="text-white focus:bg-[#2a2a2a]">
                 All Sensors
               </SelectItem>

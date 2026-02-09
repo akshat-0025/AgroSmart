@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { MapPin, Droplets, Thermometer, Wind, Edit, Trash2, Eye } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import { Button } from '@/app/components/ui/button';
 import {
   AlertDialog,
@@ -14,11 +15,18 @@ import {
 
 export type FarmHealth = 'healthy' | 'warning' | 'critical';
 
+export interface CropField {
+  fieldName: string;
+  cropType: string;
+  fieldArea: number;
+  soilType: string;
+}
+
 export interface Farm {
   id: string;
   name: string;
   location: string;
-  crops: string[];
+  fields: CropField[];
   health: FarmHealth;
   soilMoisture: number;
   temperature: number;
@@ -35,6 +43,7 @@ interface FarmCardProps {
 
 export default function FarmCard({ farm, onDelete, onEdit }: FarmCardProps) {
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
+  const navigate = useNavigate();
 
   const getHealthColor = (health: FarmHealth) => {
     switch (health) {
@@ -90,7 +99,7 @@ export default function FarmCard({ farm, onDelete, onEdit }: FarmCardProps) {
           />
         </div>
 
-        <div className="block" onClick={() => alert(`Opening details for ${farm.name}... feature coming soon!`)}>
+        <div className="block" onClick={() => navigate(`/farms/${farm.id}`)}>
           {/* Farm Name */}
           <h3 className="text-xl text-white mb-2 pr-8">{farm.name}</h3>
 
@@ -100,18 +109,21 @@ export default function FarmCard({ farm, onDelete, onEdit }: FarmCardProps) {
             <span className="text-sm">{farm.location}</span>
           </div>
 
-          {/* Crops */}
           <div className="mb-4">
-            <p className="text-gray-400 text-sm mb-2">Crops:</p>
+            <p className="text-gray-400 text-sm mb-2">Fields ({farm.fields.length}):</p>
             <div className="flex flex-wrap gap-2">
-              {farm.crops.map((crop) => (
+              {farm.fields.slice(0, 3).map((field, idx) => (
                 <span
-                  key={crop}
+                  key={idx}
                   className="bg-[#2a2a2a] text-gray-300 text-xs px-3 py-1 rounded-full"
+                  title={`${field.fieldName}: ${field.cropType} (${field.fieldArea} acres, ${field.soilType})`}
                 >
-                  {crop}
+                  {field.cropType}
                 </span>
               ))}
+              {farm.fields.length > 3 && (
+                <span className="text-gray-500 text-xs py-1">+ {farm.fields.length - 3} more</span>
+              )}
             </div>
           </div>
 
@@ -152,7 +164,7 @@ export default function FarmCard({ farm, onDelete, onEdit }: FarmCardProps) {
             <Button
               variant="outline"
               size="sm"
-              onClick={() => alert(`Viewing details for ${farm.name}...`)}
+              onClick={() => navigate(`/farms/${farm.id}`)}
               className="w-full border-gray-700 text-black hover:bg-[#2a2a2a] hover:text-[#48D87D]"
             >
               <Eye className="h-4 w-4 mr-1" />

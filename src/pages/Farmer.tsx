@@ -61,7 +61,7 @@ export default function Farmer() {
       id: 1, 
       name: 'Awadh Sona Farm', 
       location: 'Lucknow, UP', 
-      crop: 'Wheat',
+      fields: [{ fieldName: 'Main Plot', cropType: 'Wheat', fieldArea: 5, soilType: 'Alluvial' }],
       health: 'healthy',
       moisture: 68,
       temp: 28,
@@ -71,7 +71,7 @@ export default function Farmer() {
       id: 2, 
       name: 'Gomti Organic Fields', 
       location: 'Sitapur, UP', 
-      crop: 'Rice',
+      fields: [{ fieldName: 'East Plot', cropType: 'Rice', fieldArea: 3, soilType: 'Loamy' }],
       health: 'attention',
       moisture: 45,
       temp: 32,
@@ -81,7 +81,7 @@ export default function Farmer() {
       id: 3, 
       name: 'Golden Harvest', 
       location: 'Haryana', 
-      crop: 'Maize',
+      fields: [{ fieldName: 'North Plot', cropType: 'Maize', fieldArea: 4, soilType: 'Clay' }],
       health: 'healthy',
       moisture: 72,
       temp: 26,
@@ -210,7 +210,7 @@ export default function Farmer() {
             {farms.map((farm) => (
               <Card 
                 key={farm.id} 
-                onClick={() => navigate('/farms')}
+                onClick={() => navigate(`/farms/${farm.id}`)}
                 className={`bg-gray-950 border-2 transition-all cursor-pointer hover:shadow-xl ${
                   farm.health === 'healthy' 
                     ? 'border-green-500/30 hover:border-green-500/50' 
@@ -245,7 +245,7 @@ export default function Farmer() {
                   <div className="space-y-3">
                     <div className="flex justify-between items-center text-sm">
                       <span className="text-gray-400">Crop Type</span>
-                      <span className="text-white font-semibold">{farm.crop}</span>
+                      <span className="text-white font-semibold">{farm.fields[0]?.cropType || 'N/A'}</span>
                     </div>
                     <div className="flex justify-between items-center text-sm">
                       <span className="text-gray-400">Area</span>

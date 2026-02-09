@@ -165,13 +165,14 @@ export default function Home() {
 
               {/* CTA Buttons */}
               <div className="flex flex-col sm:flex-row gap-4">
-                <Link to="/register" className="px-8 py-4 bg-gradient-to-r from-green-500 to-emerald-600 text-white rounded-lg hover:shadow-xl hover:shadow-green-500/50 transition-all text-lg font-semibold flex items-center justify-center gap-2">
+                <Link to="/register" className="px-8 py-4 bg-gradient-to-r from-green-500 to-emerald-600 text-white rounded-lg hover:shadow-xl
+                z-10 hover:shadow-green-500/50 transition-all text-lg font-semibold flex items-center justify-center gap-2">
                   Start Farming Smart
                   <ArrowRight className="w-5 h-5" />
                 </Link>
                 <button 
                   onClick={() => document.getElementById('features')?.scrollIntoView({ behavior: 'smooth' })}
-                  className="px-8 py-4 border-2 border-green-500 text-green-400 rounded-lg hover:bg-green-500/10 transition-all text-lg font-semibold"
+                  className="px-8 py-4 border-2 border-green-500 text-green-400 rounded-lg cursor-pointer hover:bg-green-500/10 transition-all text-lg font-semibold z-10"
                 >
                   Explore Features
                 </button>

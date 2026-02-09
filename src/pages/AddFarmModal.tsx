@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { X, MapPin, Sprout, Maximize } from 'lucide-react';
+import { MapPin, Sprout } from 'lucide-react';
 import { Button } from '@/app/components/ui/button';
 import { Input } from '@/app/components/ui/input';
 import { Label } from '@/app/components/ui/label';
@@ -22,39 +22,46 @@ export default function AddFarmModal({
   const [formData, setFormData] = useState({
     name: editingFarm?.name || '',
     location: editingFarm?.location || '',
-    size: '',
-    primaryCrop: editingFarm?.crops[0] || '',
-    additionalCrops: editingFarm?.crops.slice(1).join(', ') || '',
     latitude: editingFarm?.coordinates[0].toString() || '',
     longitude: editingFarm?.coordinates[1].toString() || '',
+    // Just handling one field for simplicity as per requirements, but structured as an array
+    fieldName: editingFarm?.fields[0]?.fieldName || '',
+    cropType: editingFarm?.fields[0]?.cropType || '',
+    fieldArea: editingFarm?.fields[0]?.fieldArea.toString() || '',
+    soilType: editingFarm?.fields[0]?.soilType || '',
   });
 
   const [errors, setErrors] = useState({
     name: '',
     location: '',
-    size: '',
-    primaryCrop: '',
     latitude: '',
     longitude: '',
+    fieldName: '',
+    cropType: '',
+    fieldArea: '',
+    soilType: '',
   });
 
   const handleReset = () => {
     setFormData({
       name: editingFarm?.name || '',
       location: editingFarm?.location || '',
-      size: '',
-      primaryCrop: editingFarm?.crops[0] || '',
-      additionalCrops: editingFarm?.crops.slice(1).join(', ') || '',
       latitude: editingFarm?.coordinates[0].toString() || '',
       longitude: editingFarm?.coordinates[1].toString() || '',
+      fieldName: editingFarm?.fields[0]?.fieldName || '',
+      cropType: editingFarm?.fields[0]?.cropType || '',
+      fieldArea: editingFarm?.fields[0]?.fieldArea.toString() || '',
+      soilType: editingFarm?.fields[0]?.soilType || '',
     });
     setErrors({
       name: '',
       location: '',
-      size: '',
-      primaryCrop: '',
       latitude: '',
       longitude: '',
+      fieldName: '',
+      cropType: '',
+      fieldArea: '',
+      soilType: '',
     });
   };
 
@@ -67,10 +74,12 @@ export default function AddFarmModal({
     const newErrors = {
       name: '',
       location: '',
-      size: '',
-      primaryCrop: '',
       latitude: '',
       longitude: '',
+      fieldName: '',
+      cropType: '',
+      fieldArea: '',
+      soilType: '',
     };
     let isValid = true;
 
@@ -84,16 +93,6 @@ export default function AddFarmModal({
       isValid = false;
     }
 
-    if (!formData.size || parseFloat(formData.size) <= 0) {
-      newErrors.size = 'Please enter a valid size';
-      isValid = false;
-    }
-
-    if (!formData.primaryCrop.trim()) {
-      newErrors.primaryCrop = 'Primary crop is required';
-      isValid = false;
-    }
-
     if (!formData.latitude || isNaN(parseFloat(formData.latitude))) {
       newErrors.latitude = 'Valid latitude required';
       isValid = false;
@@ -101,6 +100,26 @@ export default function AddFarmModal({
 
     if (!formData.longitude || isNaN(parseFloat(formData.longitude))) {
       newErrors.longitude = 'Valid longitude required';
+      isValid = false;
+    }
+
+    if (!formData.fieldName.trim()) {
+      newErrors.fieldName = 'Field name is required';
+      isValid = false;
+    }
+
+    if (!formData.cropType.trim()) {
+      newErrors.cropType = 'Crop type is required';
+      isValid = false;
+    }
+
+    if (!formData.fieldArea || parseFloat(formData.fieldArea) <= 0) {
+      newErrors.fieldArea = 'Valid field area required';
+      isValid = false;
+    }
+
+    if (!formData.soilType.trim()) {
+      newErrors.soilType = 'Soil type is required';
       isValid = false;
     }
 
@@ -115,20 +134,17 @@ export default function AddFarmModal({
       return;
     }
 
-    // Combine crops
-    const crops = [formData.primaryCrop.trim()];
-    if (formData.additionalCrops.trim()) {
-      const additional = formData.additionalCrops
-        .split(',')
-        .map((c) => c.trim())
-        .filter((c) => c);
-      crops.push(...additional);
-    }
-
     const farmData: Omit<Farm, 'id' | 'lastUpdated'> = {
       name: formData.name.trim(),
       location: formData.location.trim(),
-      crops,
+      fields: [
+        {
+          fieldName: formData.fieldName.trim(),
+          cropType: formData.cropType.trim(),
+          fieldArea: parseFloat(formData.fieldArea),
+          soilType: formData.soilType.trim(),
+        }
+      ],
       health: 'healthy',
       soilMoisture: Math.floor(Math.random() * 30) + 50, // 50-80%
       temperature: Math.floor(Math.random() * 10) + 20, // 20-30°C
@@ -232,66 +248,61 @@ export default function AddFarmModal({
             </div>
           </div>
 
-          {/* Farm Size */}
-          <div className="space-y-2">
-            <Label htmlFor="size" className="text-white">
-              Farm Size (acres) *
-            </Label>
-            <div className="relative">
-              <Maximize className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
-              <Input
-                id="size"
-                type="number"
-                step="0.1"
-                placeholder="e.g., 50"
-                value={formData.size}
-                onChange={(e) => setFormData({ ...formData, size: e.target.value })}
-                className={`pl-10 bg-[#0a0a0a] border-gray-800 text-white placeholder:text-gray-500 focus:border-[#48D87D] ${
-                  errors.size ? 'border-red-500' : ''
-                }`}
-              />
+          {/* Field Details */}
+          <div className="border border-gray-800 rounded-lg p-4 space-y-4">
+            <h3 className="text-sm font-semibold text-[#48D87D] uppercase tracking-wider">Field Details</h3>
+            
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="fieldName" className="text-white">Field Name *</Label>
+                <Input
+                  id="fieldName"
+                  placeholder="e.g., North Plot"
+                  value={formData.fieldName}
+                  onChange={(e) => setFormData({ ...formData, fieldName: e.target.value })}
+                  className={`bg-[#0a0a0a] border-gray-800 text-white focus:border-[#48D87D] ${errors.fieldName ? 'border-red-500' : ''}`}
+                />
+                {errors.fieldName && <p className="text-sm text-red-400">{errors.fieldName}</p>}
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="cropType" className="text-white">Crop Type *</Label>
+                <Input
+                  id="cropType"
+                  placeholder="e.g., Wheat"
+                  value={formData.cropType}
+                  onChange={(e) => setFormData({ ...formData, cropType: e.target.value })}
+                  className={`bg-[#0a0a0a] border-gray-800 text-white focus:border-[#48D87D] ${errors.cropType ? 'border-red-500' : ''}`}
+                />
+                {errors.cropType && <p className="text-sm text-red-400">{errors.cropType}</p>}
+              </div>
             </div>
-            {errors.size && <p className="text-sm text-red-400">{errors.size}</p>}
-          </div>
 
-          {/* Primary Crop */}
-          <div className="space-y-2">
-            <Label htmlFor="primaryCrop" className="text-white">
-              Primary Crop *
-            </Label>
-            <Input
-              id="primaryCrop"
-              placeholder="e.g., Corn"
-              value={formData.primaryCrop}
-              onChange={(e) =>
-                setFormData({ ...formData, primaryCrop: e.target.value })
-              }
-              className={`bg-[#0a0a0a] border-gray-800 text-white placeholder:text-gray-500 focus:border-[#48D87D] ${
-                errors.primaryCrop ? 'border-red-500' : ''
-              }`}
-            />
-            {errors.primaryCrop && (
-              <p className="text-sm text-red-400">{errors.primaryCrop}</p>
-            )}
-          </div>
-
-          {/* Additional Crops */}
-          <div className="space-y-2">
-            <Label htmlFor="additionalCrops" className="text-white">
-              Additional Crops (optional)
-            </Label>
-            <Input
-              id="additionalCrops"
-              placeholder="e.g., Wheat, Soybean (comma-separated)"
-              value={formData.additionalCrops}
-              onChange={(e) =>
-                setFormData({ ...formData, additionalCrops: e.target.value })
-              }
-              className="bg-[#0a0a0a] border-gray-800 text-white placeholder:text-gray-500 focus:border-[#48D87D]"
-            />
-            <p className="text-xs text-gray-500">
-              Separate multiple crops with commas
-            </p>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="fieldArea" className="text-white">Field Area (acres) *</Label>
+                <Input
+                  id="fieldArea"
+                  type="number"
+                  step="0.1"
+                  placeholder="e.g., 5.5"
+                  value={formData.fieldArea}
+                  onChange={(e) => setFormData({ ...formData, fieldArea: e.target.value })}
+                  className={`bg-[#0a0a0a] border-gray-800 text-white focus:border-[#48D87D] ${errors.fieldArea ? 'border-red-500' : ''}`}
+                />
+                {errors.fieldArea && <p className="text-sm text-red-400">{errors.fieldArea}</p>}
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="soilType" className="text-white">Soil Type *</Label>
+                <Input
+                  id="soilType"
+                  placeholder="e.g., Black Soil"
+                  value={formData.soilType}
+                  onChange={(e) => setFormData({ ...formData, soilType: e.target.value })}
+                  className={`bg-[#0a0a0a] border-gray-800 text-white focus:border-[#48D87D] ${errors.soilType ? 'border-red-500' : ''}`}
+                />
+                {errors.soilType && <p className="text-sm text-red-400">{errors.soilType}</p>}
+              </div>
+            </div>
           </div>
 
           {/* Action Buttons */}

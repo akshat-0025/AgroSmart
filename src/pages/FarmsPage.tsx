@@ -19,7 +19,10 @@ const INITIAL_FARMS: Farm[] = [
     id: '1',
     name: 'Awadh Sona Farm',
     location: 'Lucknow, UP',
-    crops: ['Wheat', 'Rice'],
+    fields: [
+      { fieldName: 'North Zone', cropType: 'Wheat', fieldArea: 3.5, soilType: 'Alluvial' },
+      { fieldName: 'East Zone', cropType: 'Rice', fieldArea: 1.5, soilType: 'Alluvial' },
+    ],
     health: 'healthy',
     soilMoisture: 68,
     temperature: 24,
@@ -31,7 +34,10 @@ const INITIAL_FARMS: Farm[] = [
     id: '2',
     name: 'Gomti Organic Fields',
     location: 'Sitapur, UP',
-    crops: ['Sugarcane', 'Barley'],
+    fields: [
+      { fieldName: 'Block A', cropType: 'Sugarcane', fieldArea: 2, soilType: 'Loamy' },
+      { fieldName: 'Block B', cropType: 'Barley', fieldArea: 1, soilType: 'Loamy' },
+    ],
     health: 'warning',
     soilMoisture: 45,
     temperature: 28,
@@ -43,7 +49,10 @@ const INITIAL_FARMS: Farm[] = [
     id: '3',
     name: 'Sitapur Harvest',
     location: 'Kanpur, UP',
-    crops: ['Wheat', 'Potato'],
+    fields: [
+      { fieldName: 'Main Plot', cropType: 'Wheat', fieldArea: 2.5, soilType: 'Clay' },
+      { fieldName: 'Side Plot', cropType: 'Potato', fieldArea: 1.5, soilType: 'Clay' },
+    ],
     health: 'critical',
     soilMoisture: 32,
     temperature: 31,
@@ -55,7 +64,10 @@ const INITIAL_FARMS: Farm[] = [
     id: '4',
     name: 'Lakhnawi Field',
     location: 'Barabanki, UP',
-    crops: ['Rice', 'Mentha'],
+    fields: [
+      { fieldName: 'Sector 1', cropType: 'Rice', fieldArea: 4, soilType: 'Black' },
+      { fieldName: 'Sector 2', cropType: 'Mentha', fieldArea: 2, soilType: 'Black' },
+    ],
     health: 'healthy',
     soilMoisture: 72,
     temperature: 22,
@@ -76,7 +88,7 @@ export default function FarmsPage() {
   // Get unique crops for filter
   const allCrops = useMemo(() => {
     const crops = new Set<string>();
-    farms.forEach((farm) => farm.crops.forEach((crop) => crops.add(crop)));
+    farms.forEach((farm) => farm.fields.forEach((field) => crops.add(field.cropType)));
     return Array.from(crops).sort();
   }, [farms]);
 
@@ -93,7 +105,7 @@ export default function FarmsPage() {
 
     // Crop filter
     if (filterCrop !== 'all') {
-      result = result.filter((farm) => farm.crops.includes(filterCrop));
+      result = result.filter((farm) => farm.fields.some(field => field.cropType === filterCrop));
     }
 
     // Sort

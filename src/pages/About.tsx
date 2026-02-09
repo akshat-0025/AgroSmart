@@ -146,7 +146,7 @@ export default function About() {
               </p>
 
               {/* CTA Button */}
-              <Link to="/register" className="px-8 py-4 bg-gradient-to-r from-green-500 to-emerald-600 text-white rounded-lg hover:shadow-xl hover:shadow-green-500/50 transition-all text-lg font-semibold flex items-center gap-2">
+              <Link to="/register" className="px-8 py-4 bg-gradient-to-r from-green-500 cursor-pointer to-emerald-600 text-white rounded-lg hover:shadow-xl hover:shadow-green-500/50 transition-all text-lg font-semibold flex items-center justify-center gap-2">
                 Get Started
                 <ArrowRight className="w-5 h-5" />
               </Link>

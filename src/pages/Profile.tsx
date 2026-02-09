@@ -335,7 +335,7 @@ export default function Profile() {
                   ))}
                 </div>
 
-                <Link to="/">
+                <Link to="/farms">
                   <button className="w-full mt-6 px-4 py-3 bg-green-500/20 border border-green-500/50 text-green-400 rounded-lg hover:bg-green-500/30 transition-all">
                     View All Farms
                   </button>

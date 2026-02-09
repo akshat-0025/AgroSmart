@@ -1,9 +1,11 @@
 import { Settings, User, Bell, Lock, Palette, Globe } from 'lucide-react';
 import { Button } from '@/app/components/ui/button';
+import { useNavigate } from 'react-router-dom';
 
 export default function SettingsPage() {
+  const navigate = useNavigate();
   return (
-    <div className="p-6 lg:p-8 pt-24 bg-[#0a0a0a] min-h-screen">
+    <div className="p-6 lg:p-8 pt-24  min-h-screen">
       <div className="mb-8">
         <h1 className="text-3xl text-white mb-2 font-bold leading-tight">Settings</h1>
         <p className="text-gray-400">
@@ -23,7 +25,7 @@ export default function SettingsPage() {
           <Button 
             variant="outline" 
             className="w-full border-gray-700 text-black hover:bg-[#2a2a2a] hover:text-[#48D87D]"
-            onClick={() => alert('Profile settings functionality coming soon!')}
+            onClick={() => navigate('/profile')}
           >
             Manage Profile
           </Button>
@@ -40,7 +42,7 @@ export default function SettingsPage() {
           <Button 
             variant="outline" 
             className="w-full border-gray-700 text-black hover:bg-[#2a2a2a] hover:text-[#48D87D]"
-            onClick={() => alert('Notification preferences coming soon!')}
+            onClick={() => navigate('/notification')}
           >
             Configure Alerts
           </Button>

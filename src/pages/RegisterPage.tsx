@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Eye, EyeOff, Lock, Mail, User, MapPin } from 'lucide-react';
+import { Eye, EyeOff, Lock, Mail, User, Phone, Hash } from 'lucide-react';
 import { Button } from '@/app/components/ui/button';
 import { Input } from '@/app/components/ui/input';
 import { Label } from '@/app/components/ui/label';
@@ -13,19 +13,29 @@ export default function RegisterPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [formData, setFormData] = useState({
-    fullName: '',
+    firstName: '',
+    lastName: '',
     email: '',
     password: '',
     confirmPassword: '',
-    location: '',
+    phoneNo: '',
+    city:'',
+    district:'',
+    state:'',
+    pincode: '',
     agreeToTerms: false,
   });
   const [errors, setErrors] = useState({
-    fullName: '',
+    firstName: '',
+    lastName: '',
     email: '',
     password: '',
     confirmPassword: '',
-    location: '',
+    phoneNo: '',
+    city:'',
+    district:'',
+    state:'',
+    pincode: '',
     agreeToTerms: '',
     general: '',
   });
@@ -62,22 +72,29 @@ export default function RegisterPage() {
     
     // Reset errors
     const newErrors = {
-      fullName: '',
+      firstName: '',
+      lastName: '',
       email: '',
       password: '',
       confirmPassword: '',
-      location: '',
+      phoneNo: '',
+      city: '',
+      district: '',
+      state: '',
+      pincode: '',
       agreeToTerms: '',
       general: '',
     };
     let hasErrors = false;
 
     // Validation
-    if (!formData.fullName.trim()) {
-      newErrors.fullName = 'Full name is required';
+    if (!formData.firstName.trim()) {
+      newErrors.firstName = 'First name is required';
       hasErrors = true;
-    } else if (formData.fullName.trim().length < 2) {
-      newErrors.fullName = 'Full name must be at least 2 characters';
+    }
+
+    if (!formData.lastName.trim()) {
+      newErrors.lastName = 'Last name is required';
       hasErrors = true;
     }
 
@@ -105,8 +122,31 @@ export default function RegisterPage() {
       hasErrors = true;
     }
 
-    if (!formData.location.trim()) {
-      newErrors.location = 'Location is required';
+    if (!formData.phoneNo.trim()) {
+      newErrors.phoneNo = 'Phone number is required';
+      hasErrors = true;
+    }
+
+    if (!formData.city.trim()) {
+      newErrors.city = 'City is required';
+      hasErrors = true;
+    }
+
+    if (!formData.district.trim()) {
+      newErrors.district = 'District is required';
+      hasErrors = true;
+    }
+
+    if (!formData.state.trim()) {
+      newErrors.state = 'State is required';
+      hasErrors = true;
+    }
+
+    if (!formData.pincode.trim()) {
+      newErrors.pincode = 'Pincode is required';
+      hasErrors = true;
+    } else if (!/^\d{6}$/.test(formData.pincode.trim())) {
+      newErrors.pincode = 'Invalid pincode (6 digits)';
       hasErrors = true;
     }
 
@@ -196,30 +236,58 @@ export default function RegisterPage() {
 
             {/* Form */}
             <form onSubmit={handleSubmit} className="space-y-4">
-              {/* Full Name Input */}
-              <div className="space-y-2">
-                <Label htmlFor="fullName" className="text-white">
-                  Full Name
-                </Label>
-                <div className="relative">
-                  <User className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
-                  <Input
-                    id="fullName"
-                    type="text"
-                    placeholder="Enter your full name"
-                    value={formData.fullName}
-                    onChange={(e) =>
-                      setFormData({ ...formData, fullName: e.target.value })
-                    }
-                    className={`pl-10 bg-[#1a1a1a] border-gray-800 text-white placeholder:text-gray-500 focus:border-[#48D87D] ${
-                      errors.fullName ? 'border-red-500 focus:border-red-500' : ''
-                    }`}
-                  />
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {/* First Name Input */}
+                <div className="space-y-2">
+                  <Label htmlFor="firstName" className="text-white">
+                    First Name
+                  </Label>
+                  <div className="relative">
+                    <User className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
+                    <Input
+                      id="firstName"
+                      type="text"
+                      placeholder="First name"
+                      value={formData.firstName}
+                      onChange={(e) =>
+                        setFormData({ ...formData, firstName: e.target.value })
+                      }
+                      className={`pl-10 bg-[#1a1a1a] border-gray-800 text-white placeholder:text-gray-500 focus:border-[#48D87D] ${
+                        errors.firstName ? 'border-red-500 focus:border-red-500' : ''
+                      }`}
+                    />
+                  </div>
+                  {errors.firstName && (
+                    <p className="text-sm text-red-400">{errors.firstName}</p>
+                  )}
                 </div>
-                {errors.fullName && (
-                  <p className="text-sm text-red-400">{errors.fullName}</p>
-                )}
+
+                {/* Last Name Input */}
+                <div className="space-y-2">
+                  <Label htmlFor="lastName" className="text-white">
+                    Last Name
+                  </Label>
+                  <div className="relative">
+                    <User className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
+                    <Input
+                      id="lastName"
+                      type="text"
+                      placeholder="Last name"
+                      value={formData.lastName}
+                      onChange={(e) =>
+                        setFormData({ ...formData, lastName: e.target.value })
+                      }
+                      className={`pl-10 bg-[#1a1a1a] border-gray-800 text-white placeholder:text-gray-500 focus:border-[#48D87D] ${
+                        errors.lastName ? 'border-red-500 focus:border-red-500' : ''
+                      }`}
+                    />
+                  </div>
+                  {errors.lastName && (
+                    <p className="text-sm text-red-400">{errors.lastName}</p>
+                  )}
+                </div>
               </div>
+
 
               {/* Email Input */}
               <div className="space-y-2">
@@ -354,29 +422,88 @@ export default function RegisterPage() {
                 )}
               </div>
 
-              {/* Location Input */}
+              {/* Phone Number Input */}
               <div className="space-y-2">
-                <Label htmlFor="location" className="text-white">
-                  Location / Region
+                <Label htmlFor="phoneNo" className="text-white">
+                  Phone Number
                 </Label>
                 <div className="relative">
-                  <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
+                  <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
                   <Input
-                    id="location"
-                    type="text"
-                    placeholder="Enter your location"
-                    value={formData.location}
+                    id="phoneNo"
+                    type="tel"
+                    placeholder="Enter your phone number"
+                    value={formData.phoneNo}
                     onChange={(e) =>
-                      setFormData({ ...formData, location: e.target.value })
+                      setFormData({ ...formData, phoneNo: e.target.value })
                     }
                     className={`pl-10 bg-[#1a1a1a] border-gray-800 text-white placeholder:text-gray-500 focus:border-[#48D87D] ${
-                      errors.location ? 'border-red-500 focus:border-red-500' : ''
+                      errors.phoneNo ? 'border-red-500 focus:border-red-500' : ''
                     }`}
                   />
                 </div>
-                {errors.location && (
-                  <p className="text-sm text-red-400">{errors.location}</p>
+                {errors.phoneNo && (
+                  <p className="text-sm text-red-400">{errors.phoneNo}</p>
                 )}
+              </div>
+
+              {/* Location Grid */}
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="city" className="text-white">City</Label>
+                  <Input
+                    id="city"
+                    placeholder="City"
+                    value={formData.city}
+                    onChange={(e) => setFormData({ ...formData, city: e.target.value })}
+                    className={`bg-[#1a1a1a] border-gray-800 text-white focus:border-[#48D87D] ${
+                      errors.city ? 'border-red-500' : ''
+                    }`}
+                  />
+                  {errors.city && <p className="text-xs text-red-400">{errors.city}</p>}
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="district" className="text-white">District</Label>
+                  <Input
+                    id="district"
+                    placeholder="District"
+                    value={formData.district}
+                    onChange={(e) => setFormData({ ...formData, district: e.target.value })}
+                    className={`bg-[#1a1a1a] border-gray-800 text-white focus:border-[#48D87D] ${
+                      errors.district ? 'border-red-500' : ''
+                    }`}
+                  />
+                  {errors.district && <p className="text-xs text-red-400">{errors.district}</p>}
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="state" className="text-white">State</Label>
+                  <Input
+                    id="state"
+                    placeholder="State"
+                    value={formData.state}
+                    onChange={(e) => setFormData({ ...formData, state: e.target.value })}
+                    className={`bg-[#1a1a1a] border-gray-800 text-white focus:border-[#48D87D] ${
+                      errors.state ? 'border-red-500' : ''
+                    }`}
+                  />
+                  {errors.state && <p className="text-xs text-red-400">{errors.state}</p>}
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="pincode" className="text-white">Pincode</Label>
+                  <div className="relative">
+                    <Hash className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+                    <Input
+                      id="pincode"
+                      placeholder="6-digit Pincode"
+                      value={formData.pincode}
+                      onChange={(e) => setFormData({ ...formData, pincode: e.target.value.replace(/\D/g, '').slice(0, 6) })}
+                      className={`pl-9 bg-[#1a1a1a] border-gray-800 text-white focus:border-[#48D87D] ${
+                        errors.pincode ? 'border-red-500' : ''
+                      }`}
+                    />
+                  </div>
+                  {errors.pincode && <p className="text-xs text-red-400">{errors.pincode}</p>}
+                </div>
               </div>
 
               {/* Terms & Conditions */}
