@@ -14,7 +14,6 @@ import SettingsPage from '../pages/SettingsPage';
 import ProfilePage from '../pages/Profile';
 import Home from '../pages/Home';
 import About from '../pages/About';
-import Farmer from '../pages/Farmer';
 import FarmDetailPage from '../pages/FarmDetailPage';
 import Navbar from './components/Navbar';
 import Sidebar from './components/Sidebar';
@@ -25,7 +24,7 @@ function AppContent() {
   const location = useLocation();
 
   const isDashboardRoute = [
-    '/dashboard', '/farms', '/sensors', '/analysis', '/weather', '/community', '/marketplace', '/notifications', '/settings', '/profile', '/farmer'
+    '/dashboard', '/farms', '/sensors', '/analysis', '/weather', '/community', '/marketplace', '/notifications', '/settings', '/profile'
   ].some(path => location.pathname === path || location.pathname.startsWith(path + '/'));
 
   // Hide Navbar/Footer on login/register if desired, but user said "all pages same navbar/footer"
@@ -51,7 +50,6 @@ function AppContent() {
             <Routes>
               <Route path="/" element={<Home />} />
               <Route path="/about" element={<About />} />
-              <Route path="/farmer" element={<Farmer />} />
               <Route path="/login" element={<LoginPage />} />            
               <Route path="/register" element={<RegisterPage />} />
               <Route path="/dashboard" element={<DashboardPage />} />

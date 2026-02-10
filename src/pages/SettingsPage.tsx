@@ -42,7 +42,7 @@ export default function SettingsPage() {
           <Button 
             variant="outline" 
             className="w-full border-gray-700 text-black hover:bg-[#2a2a2a] hover:text-[#48D87D]"
-            onClick={() => navigate('/notification')}
+            onClick={() => navigate('/notifications')}
           >
             Configure Alerts
           </Button>

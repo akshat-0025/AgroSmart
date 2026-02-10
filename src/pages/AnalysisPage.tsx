@@ -1,5 +1,8 @@
-import { useState } from 'react';
-import { Brain, Sprout, Bug, Droplets, Package, TrendingUp, Download, ChevronRight } from 'lucide-react';
+import { useState, useEffect, useMemo } from 'react';
+import { 
+  Brain, Sprout, Bug, Droplets, Package, TrendingUp, Download, ChevronRight,
+  Calculator, DollarSign, BarChart3, CloudRain, Thermometer, Ruler, FlaskConical 
+} from 'lucide-react';
 import { Button } from '@/app/components/ui/button';
 import {
   Select,
@@ -9,6 +12,60 @@ import {
   SelectValue,
 } from '@/app/components/ui/select';
 import { Progress } from '@/app/components/ui/progress';
+import { Input } from '@/app/components/ui/input';
+import { Label } from '@/app/components/ui/label';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/app/components/ui/card';
+import { Badge } from '@/app/components/ui/badge';
+import { motion, AnimatePresence } from 'framer-motion';
+import { WEATHER_CONFIG } from '@/config/weatherConfig';
+
+// Mock data (sync with FarmsPage.tsx)
+const FARMS_DATA = [
+  {
+    id: '1',
+    name: 'Awadh Sona Farm',
+    location: 'Lucknow, UP',
+    fields: [
+      { fieldName: 'North Zone', cropType: 'Wheat', fieldArea: 3.5, soilType: 'Alluvial' },
+      { fieldName: 'East Zone', cropType: 'Rice', fieldArea: 1.5, soilType: 'Alluvial' },
+    ],
+    health: 'healthy',
+    coordinates: [26.8467, 80.9462],
+  },
+  {
+    id: '2',
+    name: 'Gomti Organic Fields',
+    location: 'Sitapur, UP',
+    fields: [
+      { fieldName: 'Block A', cropType: 'Sugarcane', fieldArea: 2, soilType: 'Loamy' },
+      { fieldName: 'Block B', cropType: 'Barley', fieldArea: 1, soilType: 'Loamy' },
+    ],
+    health: 'warning',
+    coordinates: [27.5614, 80.6778],
+  },
+  {
+    id: '3',
+    name: 'Sitapur Harvest',
+    location: 'Kanpur, UP',
+    fields: [
+      { fieldName: 'Main Plot', cropType: 'Wheat', fieldArea: 2.5, soilType: 'Clay' },
+      { fieldName: 'Side Plot', cropType: 'Potato', fieldArea: 1.5, soilType: 'Clay' },
+    ],
+    health: 'critical',
+    coordinates: [26.4499, 80.3319],
+  },
+  {
+    id: '4',
+    name: 'Lakhnawi Field',
+    location: 'Barabanki, UP',
+    fields: [
+      { fieldName: 'Sector 1', cropType: 'Rice', fieldArea: 4, soilType: 'Black' },
+      { fieldName: 'Sector 2', cropType: 'Mentha', fieldArea: 2, soilType: 'Black' },
+    ],
+    health: 'healthy',
+    coordinates: [26.9189, 81.1895],
+  },
+];
 
 interface RecommendationCardProps {
   title: string;
@@ -96,8 +153,91 @@ function RecommendationCard({
 }
 
 export default function AnalysisPage() {
-  const [selectedFarm, setSelectedFarm] = useState('all');
+  const [selectedFarm, setSelectedFarm] = useState('1'); // Default to first farm
   const [selectedCrop, setSelectedCrop] = useState('all');
+
+  // Predictive Report State
+  const [inputs, setInputs] = useState({
+    area: '5',
+    rainfall: '0',
+    temperature: '0',
+    currentCost: '50000',
+    fertilizer: '200',
+    lastPrice: '450',
+  });
+
+  const [isLoadingWeather, setIsLoadingWeather] = useState(false);
+
+  // Sync data whenever selectedFarm changes
+  useEffect(() => {
+    const farm = FARMS_DATA.find(f => f.id === selectedFarm);
+    if (farm) {
+      // Calculate Area
+      const totalArea = farm.fields.reduce((acc, field) => acc + field.fieldArea, 0);
+      
+      // Fetch Weather for automation
+      const fetchWeather = async () => {
+        setIsLoadingWeather(true);
+        try {
+          const query = `${farm.coordinates[0]},${farm.coordinates[1]}`;
+          const url = `${WEATHER_CONFIG.API_URL}?key=${WEATHER_CONFIG.API_KEY}&q=${query}&days=1&aqi=no&alerts=no`;
+          const response = await fetch(url);
+          if (response.ok) {
+            const data = await response.json();
+            setInputs(prev => ({
+              ...prev,
+              area: totalArea.toString(),
+              temperature: Math.round(data.current.temp_c).toString(),
+              rainfall: (data.current.precip_mm || 0).toString(),
+            }));
+          }
+        } catch (err) {
+          console.error("Analysis weather fetch error:", err);
+          // Fallback if weather fails
+          setInputs(prev => ({ ...prev, area: totalArea.toString() }));
+        } finally {
+          setIsLoadingWeather(false);
+        }
+      };
+
+      fetchWeather();
+    }
+  }, [selectedFarm]);
+
+  const [prediction, setPrediction] = useState<{
+    yield: number;
+    profit: number;
+    marketPrice: number;
+  } | null>(null);
+
+  const [isGenerating, setIsGenerating] = useState(false);
+
+  const handleGenerateReport = () => {
+    setIsGenerating(true);
+    
+    // Simulate complex AI calculation
+    setTimeout(() => {
+      const area = parseFloat(inputs.area) || 0;
+      const rainfall = parseFloat(inputs.rainfall) || 0;
+      const temp = parseFloat(inputs.temperature) || 0;
+      const fertilizer = parseFloat(inputs.fertilizer) || 0;
+      const cost = parseFloat(inputs.currentCost) || 0;
+      const lastPrice = parseFloat(inputs.lastPrice) || 0;
+
+      // Mock Predictive Logic
+      const yieldPerAcre = 20 + (fertilizer * 0.5) + (rainfall * 0.1) - (Math.abs(temp - 25) * 0.5);
+      const predictedYield = area * yieldPerAcre;
+      const predictedMarketPrice = lastPrice * (1 + (Math.random() * 0.1)); // Random slight increase/decrease
+      const predictedProfit = (predictedYield * predictedMarketPrice) - cost;
+
+      setPrediction({
+        yield: Math.round(predictedYield * 100) / 100,
+        profit: Math.round(predictedProfit * 100) / 100,
+        marketPrice: Math.round(predictedMarketPrice * 100) / 100,
+      });
+      setIsGenerating(false);
+    }, 1500);
+  };
 
   const recommendations = {
     crops: [
@@ -222,18 +362,11 @@ export default function AnalysisPage() {
               <SelectValue placeholder="Select Farm" />
             </SelectTrigger>
             <SelectContent className="bg-[#1a1a1a] border-gray-800">
-              <SelectItem value="all" className="text-white focus:bg-[#2a2a2a]">
-                All Farms
-              </SelectItem>
-              <SelectItem value="north" className="text-white focus:bg-[#2a2a2a]">
-                North Field Farm
-              </SelectItem>
-              <SelectItem value="east" className="text-white focus:bg-[#2a2a2a]">
-                East Valley Ranch
-              </SelectItem>
-              <SelectItem value="sunset" className="text-white focus:bg-[#2a2a2a]">
-                Sunset Acres
-              </SelectItem>
+              {FARMS_DATA.map(farm => (
+                <SelectItem key={farm.id} value={farm.id} className="text-white focus:bg-[#2a2a2a]">
+                  {farm.name}
+                </SelectItem>
+              ))}
             </SelectContent>
           </Select>
 
@@ -276,8 +409,205 @@ export default function AnalysisPage() {
         </div>
       </div>
 
+      {/* Predictive Analysis Section */}
+      <section className="mb-12">
+        <div className="flex items-center gap-3 mb-6">
+          <div className="p-2 bg-green-500/20 rounded-lg">
+            <Calculator className="h-6 w-6 text-green-400" />
+          </div>
+          <h2 className="text-2xl text-white font-bold">Predictive Yield & Profit Report</h2>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+          {/* Input Form */}
+          <Card className="lg:col-span-5 bg-gray-900/50 border-gray-800 backdrop-blur-sm">
+            <CardHeader>
+              <CardTitle className="text-lg text-white font-bold">Parameters</CardTitle>
+              <CardDescription>Enter your farm data for precise AI forecasting</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label className="text-gray-400 flex items-center justify-between gap-2">
+                    <span className="flex items-center gap-2"><Ruler className="w-3 h-3" /> Field Area (Acres)</span>
+                    <Badge variant="outline" className="text-[9px] uppercase border-green-500/30 text-green-400 py-0 h-4">Live Farm Data</Badge>
+                  </Label>
+                  <Input 
+                    type="number" 
+                    placeholder="e.g. 5"
+                    className="bg-black/30 border-gray-800 text-gray-400 focus:border-green-500 cursor-not-allowed"
+                    value={inputs.area}
+                    readOnly
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label className="text-gray-400 flex items-center justify-between gap-2">
+                    <span className="flex items-center gap-2"><CloudRain className="w-3 h-3" /> Rainfall (mm)</span>
+                    <Badge variant="outline" className="text-[9px] uppercase border-blue-500/30 text-blue-400 py-0 h-4">Live Weather</Badge>
+                  </Label>
+                  <Input 
+                    type="text" 
+                    placeholder="e.g. 150"
+                    className="bg-black/30 border-gray-800 text-gray-400 focus:border-green-500 cursor-not-allowed"
+                    value={isLoadingWeather ? '...' : inputs.rainfall}
+                    readOnly
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label className="text-gray-400 flex items-center justify-between gap-2">
+                    <span className="flex items-center gap-2"><Thermometer className="w-3 h-3" /> Temp (°C)</span>
+                    <Badge variant="outline" className="text-[9px] uppercase border-blue-500/30 text-blue-400 py-0 h-4">Live Weather</Badge>
+                  </Label>
+                  <Input 
+                    type="text" 
+                    placeholder="e.g. 28"
+                    className="bg-black/30 border-gray-800 text-gray-400 focus:border-green-500 cursor-not-allowed"
+                    value={isLoadingWeather ? '...' : inputs.temperature}
+                    readOnly
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label className="text-gray-400 flex items-center gap-2">
+                    <FlaskConical className="w-3 h-3" /> Fertilizer (kg)
+                  </Label>
+                  <Input 
+                    type="number" 
+                    placeholder="e.g. 200"
+                    className="bg-black/50 border-gray-800 text-white focus:border-green-500"
+                    value={inputs.fertilizer}
+                    onChange={(e) => setInputs({...inputs, fertilizer: e.target.value})}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label className="text-gray-400 flex items-center gap-2">
+                    <DollarSign className="w-3 h-3" /> Current Cost (₹)
+                  </Label>
+                  <Input 
+                    type="number" 
+                    placeholder="e.g. 50000"
+                    className="bg-black/50 border-gray-800 text-white focus:border-green-500"
+                    value={inputs.currentCost}
+                    onChange={(e) => setInputs({...inputs, currentCost: e.target.value})}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label className="text-gray-400 flex items-center gap-2">
+                    <BarChart3 className="w-3 h-3" /> Last Price (₹)
+                  </Label>
+                  <Input 
+                    type="number" 
+                    placeholder="e.g. 450"
+                    className="bg-black/50 border-gray-800 text-white focus:border-green-500"
+                    value={inputs.lastPrice}
+                    onChange={(e) => setInputs({...inputs, lastPrice: e.target.value})}
+                  />
+                </div>
+              </div>
+              <Button 
+                onClick={handleGenerateReport}
+                disabled={isGenerating}
+                className="w-full bg-green-500 hover:bg-green-600 text-black font-bold h-11"
+              >
+                {isGenerating ? (
+                   <motion.div
+                     animate={{ rotate: 360 }}
+                     transition={{ repeat: Infinity, duration: 1, ease: "linear" }}
+                     className="mr-2"
+                   >
+                     <Brain className="w-4 h-4" />
+                   </motion.div>
+                ) : <Brain className="w-4 h-4 mr-2" />}
+                {isGenerating ? 'Analyzing Patterns...' : 'Generate Predictive Report'}
+              </Button>
+            </CardContent>
+          </Card>
+
+          {/* Results Display */}
+          <div className="lg:col-span-7">
+            <AnimatePresence mode="wait">
+              {prediction ? (
+                <motion.div
+                  key="results"
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, scale: 0.95 }}
+                  className="grid grid-cols-1 gap-6"
+                >
+                  <div className="bg-gradient-to-br from-green-500/20 to-emerald-500/20 border border-green-500/30 rounded-2xl p-8 backdrop-blur-md relative overflow-hidden group">
+                    <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:scale-110 transition-transform">
+                      <TrendingUp className="w-32 h-32 text-green-400" />
+                    </div>
+                    
+                    <h3 className="text-2xl font-bold text-white mb-8 flex items-center gap-2">
+                      <BarChart3 className="text-green-400" /> Forecast Analysis
+                    </h3>
+
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                      <div className="space-y-2">
+                        <p className="text-gray-400 text-sm font-medium uppercase tracking-wider">Predicted Yield</p>
+                        <p className="text-3xl font-black text-white">{prediction.yield}<span className="text-lg font-normal text-gray-500 ml-1">tons</span></p>
+                        <div className="flex items-center gap-1 text-green-400 text-xs font-bold">
+                          <TrendingUp className="w-3 h-3" /> +12% from avg
+                        </div>
+                      </div>
+
+                      <div className="space-y-2">
+                        <p className="text-gray-400 text-sm font-medium uppercase tracking-wider">Market Price</p>
+                        <p className="text-3xl font-black text-white">₹{prediction.marketPrice}</p>
+                        <p className="text-xs text-blue-400 font-bold">Estimated trend</p>
+                      </div>
+
+                      <div className="space-y-2">
+                        <p className="text-gray-400 text-sm font-medium uppercase tracking-wider">Predicted Profit</p>
+                        <p className="text-3xl font-black text-green-400">₹{prediction.profit.toLocaleString()}</p>
+                        <p className="text-xs text-gray-500 font-medium">Net after expenses</p>
+                      </div>
+                    </div>
+
+                    <div className="mt-8 pt-6 border-t border-green-500/20 flex flex-wrap gap-4">
+                      <Badge className="bg-green-500/30 text-green-400 border-0 px-3 py-1">High Confidence</Badge>
+                      <Badge className="bg-blue-500/30 text-blue-400 border-0 px-3 py-1">Weather Optimized</Badge>
+                      <Badge className="bg-purple-500/30 text-purple-400 border-0 px-3 py-1">AI Verified</Badge>
+                    </div>
+                  </div>
+                  
+                  <Card className="bg-gray-950 border-gray-800">
+                    <CardContent className="p-6">
+                      <div className="flex items-start gap-3">
+                        <Brain className="w-5 h-5 text-purple-400 mt-1" />
+                        <div>
+                          <h4 className="text-white font-bold mb-1">AI Recommendation</h4>
+                          <p className="text-sm text-gray-400 italic">
+                            "The predictive model suggests that with current rainfall levels, increasing nitrogen-based fertilizer by 15% could yield an additional ₹{Math.round(prediction.profit * 0.08).toLocaleString()} in revenue."
+                          </p>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                </motion.div>
+              ) : (
+                <motion.div
+                  key="empty"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  className="h-full min-h-[300px] border-2 border-dashed border-gray-800 rounded-2xl flex flex-col items-center justify-center text-center p-8 bg-black/20"
+                >
+                  <div className="w-16 h-16 bg-gray-900 rounded-full flex items-center justify-center mb-4">
+                    <BarChart3 className="w-8 h-8 text-gray-600" />
+                  </div>
+                  <h3 className="text-xl text-white font-bold mb-2">Ready to Analyze</h3>
+                  <p className="text-gray-500 max-w-sm">
+                    Fill in the parameters on the left and click "Generate Report" to see your predicted farm performance.
+                  </p>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+        </div>
+      </section>
+
       {/* AI Insights Overview */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
         <div className="bg-[#1a1a1a] border border-gray-800 rounded-xl p-6">
           <div className="flex items-center gap-3 mb-3">
             <Brain className="h-5 w-5 text-purple-400" />

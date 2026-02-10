@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { MapPin, Sprout } from 'lucide-react';
 import { Button } from '@/app/components/ui/button';
 import { Input } from '@/app/components/ui/input';
@@ -19,16 +19,31 @@ export default function AddFarmModal({
   onSave,
   editingFarm,
 }: AddFarmModalProps) {
+  useEffect(() => {
+    if (isOpen) {
+      setFormData({
+        name: editingFarm?.name || '',
+        location: editingFarm?.location || '',
+        latitude: editingFarm?.coordinates?.[0]?.toString() || '',
+        longitude: editingFarm?.coordinates?.[1]?.toString() || '',
+        fieldName: editingFarm?.fields?.[0]?.fieldName || '',
+        cropType: editingFarm?.fields?.[0]?.cropType || '',
+        fieldArea: editingFarm?.fields?.[0]?.fieldArea?.toString() || '',
+        soilType: editingFarm?.fields?.[0]?.soilType || '',
+      });
+    }
+  }, [isOpen, editingFarm]);
+
   const [formData, setFormData] = useState({
     name: editingFarm?.name || '',
     location: editingFarm?.location || '',
-    latitude: editingFarm?.coordinates[0].toString() || '',
-    longitude: editingFarm?.coordinates[1].toString() || '',
+    latitude: editingFarm?.coordinates?.[0]?.toString() || '',
+    longitude: editingFarm?.coordinates?.[1]?.toString() || '',
     // Just handling one field for simplicity as per requirements, but structured as an array
-    fieldName: editingFarm?.fields[0]?.fieldName || '',
-    cropType: editingFarm?.fields[0]?.cropType || '',
-    fieldArea: editingFarm?.fields[0]?.fieldArea.toString() || '',
-    soilType: editingFarm?.fields[0]?.soilType || '',
+    fieldName: editingFarm?.fields?.[0]?.fieldName || '',
+    cropType: editingFarm?.fields?.[0]?.cropType || '',
+    fieldArea: editingFarm?.fields?.[0]?.fieldArea?.toString() || '',
+    soilType: editingFarm?.fields?.[0]?.soilType || '',
   });
 
   const [errors, setErrors] = useState({

@@ -165,7 +165,7 @@ export default function FarmCard({ farm, onDelete, onEdit }: FarmCardProps) {
               variant="outline"
               size="sm"
               onClick={() => navigate(`/farms/${farm.id}`)}
-              className="w-full border-gray-700 text-black hover:bg-[#2a2a2a] hover:text-[#48D87D]"
+              className="w-full border-gray-700 hover:bg-[#2a2a2a] hover:text-[#48D87D]"
             >
               <Eye className="h-4 w-4 mr-1" />
               View
@@ -176,9 +176,10 @@ export default function FarmCard({ farm, onDelete, onEdit }: FarmCardProps) {
             size="sm"
             onClick={(e) => {
               e.preventDefault();
+              e.stopPropagation();
               onEdit(farm);
             }}
-            className="border-gray-700 text-black hover:bg-[#2a2a2a] hover:text-[#48D87D]"
+            className="border-gray-700 text-green-400 hover:bg-[#2a2a2a] hover:text-[#48D87D]"
           >
             <Edit className="h-4 w-4" />
           </Button>
@@ -187,6 +188,7 @@ export default function FarmCard({ farm, onDelete, onEdit }: FarmCardProps) {
             size="sm"
             onClick={(e) => {
               e.preventDefault();
+              e.stopPropagation();
               setShowDeleteDialog(true);
             }}
             className="border-gray-700 text-red-400 hover:bg-red-500/10 hover:text-red-400"

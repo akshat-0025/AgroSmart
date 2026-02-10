@@ -7,6 +7,9 @@ import {
 import { Button } from '@/app/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/app/components/ui/card';
 import { Badge } from '@/app/components/ui/badge';
+import { useState } from 'react';
+import AddFarmModal from './AddFarmModal';
+import type { Farm } from './FarmCard';
 import { 
   Line, XAxis, YAxis, CartesianGrid, 
   Tooltip, ResponsiveContainer, AreaChart, Area 
@@ -30,6 +33,8 @@ const FARMS_DATA = {
     soilType: 'Alluvial',
     plantingDate: 'Oct 15, 2025',
     expectedHarvest: 'Mar 20, 2026',
+    lastUpdated: '2 hours ago',
+    coordinates: [26.8467, 80.9462] as [number, number],
   },
   '2': {
     name: 'Gomti Organic Fields',
@@ -46,6 +51,8 @@ const FARMS_DATA = {
     soilType: 'Loamy',
     plantingDate: 'Nov 2, 2025',
     expectedHarvest: 'May 10, 2026',
+    lastUpdated: '5 hours ago',
+    coordinates: [27.5614, 80.6778] as [number, number],
   },
   '3': {
     name: 'Sitapur Harvest',
@@ -62,6 +69,8 @@ const FARMS_DATA = {
     soilType: 'Clay',
     plantingDate: 'Oct 20, 2025',
     expectedHarvest: 'Feb 15, 2026',
+    lastUpdated: '1 hour ago',
+    coordinates: [26.4499, 80.3319] as [number, number],
   },
   '4': {
     name: 'Lakhnawi Field',
@@ -94,8 +103,20 @@ const SENSOR_HISTORY = [
 export default function FarmDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [currentFarmData, setCurrentFarmData] = useState(() => 
+    id ? FARMS_DATA[id as keyof typeof FARMS_DATA] : null
+  );
   
-  const farm = id ? FARMS_DATA[id as keyof typeof FARMS_DATA] : null;
+  const farm = currentFarmData;
+
+  const handleUpdateFarm = (farmData: Omit<Farm, 'id' | 'lastUpdated'>) => {
+    setCurrentFarmData({
+      ...farmData,
+      lastUpdated: 'Just now'
+    } as any);
+    setIsEditModalOpen(false);
+  };
 
   if (!farm) {
     return (
@@ -150,14 +171,17 @@ export default function FarmDetailPage() {
               <span className="hidden sm:inline">Soil: {farm.soilType}</span>
             </div>
           </div>
-          <div className="flex gap-3">
-             <Button variant="outline" className="border-gray-800 text-black hover:bg-gray-900 hover:text-white">
-               Export Data
-             </Button>
-             <Button className="bg-[#48D87D] hover:bg-[#3bc56d] text-black font-semibold">
-               Edit Farm Details
-             </Button>
-          </div>
+           <div className="flex gap-3">
+              <Button variant="outline" className="border-gray-800  hover:bg-gray-900 hover:text-white">
+                Export Data
+              </Button>
+              <Button 
+                onClick={() => setIsEditModalOpen(true)}
+                className="bg-[#48D87D] hover:bg-[#3bc56d] text-white font-semibold"
+              >
+                Edit Farm Details
+              </Button>
+           </div>
         </div>
       </div>
 
@@ -220,8 +244,8 @@ export default function FarmDetailPage() {
                 <CardDescription className="text-gray-400">Historical data trends over time</CardDescription>
               </div>
               <div className="flex gap-2">
-                 <Badge variant="outline" className="cursor-pointer hover:bg-gray-800 transition-colors border-gray-700">Moisture</Badge>
-                 <Badge variant="outline" className="cursor-pointer hover:bg-gray-800 transition-colors border-gray-700">Temp</Badge>
+                 <Badge variant="outline" className="cursor-pointer hover:bg-gray-800 text-white transition-colors border-gray-700">Moisture</Badge>
+                 <Badge variant="outline" className="cursor-pointer hover:bg-gray-800 text-white transition-colors border-gray-700">Temp</Badge>
               </div>
             </CardHeader>
             <CardContent>
@@ -326,6 +350,16 @@ export default function FarmDetailPage() {
            </Card>
         </div>
       </div>
+
+      {/* Edit Farm Modal */}
+      {farm && (
+        <AddFarmModal
+          isOpen={isEditModalOpen}
+          onClose={() => setIsEditModalOpen(false)}
+          onSave={handleUpdateFarm}
+          editingFarm={farm as unknown as Farm}
+        />
+      )}
     </div>
   );
 }

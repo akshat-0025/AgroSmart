@@ -15,8 +15,8 @@ import { Input } from '@/app/components/ui/input';
 export default function Profile() {
   const [isEditing, setIsEditing] = useState(false);
   const [profileData, setProfileData] = useState({
-    name: 'Ramesh Kumar Singh',
-    email: 'ramesh.agriculture@up-farmers.in',
+    name: 'Ramlal',
+    email: 'ramlal.agriculture@up-farmers.in',
     phone: '+91 99887 76655',
     location: 'Lucknow, Uttar Pradesh',
     farmerSince: 'Kharif 2021'
@@ -84,7 +84,7 @@ export default function Profile() {
                 <div className="relative inline-block mb-4">
                   <Avatar className="w-32 h-32 border-4 border-green-500">
                     <AvatarFallback className="bg-gradient-to-br from-green-400 to-emerald-600 text-white text-4xl">
-                      RK
+                      RL
                     </AvatarFallback>
                   </Avatar>
                   <button className="absolute bottom-0 right-0 w-10 h-10 bg-green-500 rounded-full flex items-center justify-center border-4 border-gray-900 hover:bg-green-600 transition-colors">

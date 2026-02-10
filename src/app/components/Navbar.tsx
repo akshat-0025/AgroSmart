@@ -34,7 +34,9 @@ export default function Navbar({ onMenuToggle, isSidebarOpen }: NavbarProps) {
   const navLinks = [
     { name: 'Home', path: '/' },
     { name: 'Dashboard', path: '/dashboard' },
-    { name: 'My Farms', path: '/farms' },
+    { name: 'Farms', path: '/farms' },
+    { name: 'Market', path: '/marketplace' },
+    { name: 'Community', path: '/community' },
     { name: 'About', path: '/about' },
   ];
 
@@ -50,7 +52,7 @@ export default function Navbar({ onMenuToggle, isSidebarOpen }: NavbarProps) {
   };
 
   const isDashboardRoute = [
-    '/dashboard', '/farms', '/sensors', '/analysis', '/weather', '/community', '/marketplace', '/notifications', '/settings', '/profile', '/farmer'
+    '/dashboard', '/farms', '/sensors', '/analysis', '/weather', '/community', '/marketplace', '/notifications', '/settings', '/profile'
   ].some(path => location.pathname === path || location.pathname.startsWith(path + '/'));
 
   return (
@@ -173,8 +175,8 @@ export default function Navbar({ onMenuToggle, isSidebarOpen }: NavbarProps) {
                     >
                       <Link to="/profile">
                       <div className="px-4 py-3 border-b border-gray-800 bg-gray-950/50">
-                        <p className="text-sm font-medium text-green-400">Ramesh Kumar Singh</p>
-                        <p className="text-gray-400 text-xs font-medium">ramesh.agriculture@up-farmers.in</p>
+                        <p className="text-sm font-medium text-green-400">Ramlal</p>
+                        <p className="text-gray-400 text-xs font-medium">ramlal.agriculture@up-farmers.in</p>
                       </div>
                       </Link>
                       <div className="py-1">

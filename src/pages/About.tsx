@@ -5,7 +5,7 @@ import {
   Activity, ArrowRight, 
   Database, Zap, Code, Cpu, Cloud, BarChart3, Lightbulb,
   Brain, Sprout,
-  Linkedin, Github
+  Linkedin, Instagram
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/app/components/ui/card';
 import { Badge } from '@/app/components/ui/badge';
@@ -70,35 +70,35 @@ export default function About() {
 
   const team = [
     {
-      name: 'Dr. Rajesh Kumar',
-      role: 'Founder & CEO',
-      avatar: 'RK',
+      name: 'Akshat Sharma',
+      role: 'Frontend Developer',
+      avatar: 'AS',
       linkedin: '#',
-      github: '#',
+      instagram: '#',
       color: 'from-green-400 to-emerald-600'
     },
     {
-      name: 'Priya Sharma',
-      role: 'Head of AI/ML',
+      name: 'Pushpesh Srivastava',
+      role: 'AI/ML Engineer',
       avatar: 'PS',
       linkedin: '#',
-      github: '#',
+      instagram: '#',
       color: 'from-purple-400 to-pink-600'
     },
     {
-      name: 'Arjun Patel',
-      role: 'IoT Lead Engineer',
-      avatar: 'AP',
+      name: 'Krishna Agarwal',
+      role: 'Backend Developer',
+      avatar: 'KA',
       linkedin: '#',
-      github: '#',
+      instagram: '#',
       color: 'from-cyan-400 to-blue-600'
     },
     {
-      name: 'Neha Verma',
-      role: 'Product Manager',
-      avatar: 'NV',
+      name: 'Abhay Verma',
+      role: 'IoT Engineer',
+      avatar: 'AV',
       linkedin: '#',
-      github: '#',
+      instagram: '#',
       color: 'from-orange-400 to-red-600'
     }
   ];
@@ -430,10 +430,10 @@ export default function About() {
                         <Linkedin className="w-4 h-4 text-gray-400 hover:text-green-400" />
                       </a>
                       <a 
-                        href={member.github}
+                        href={member.instagram}
                         className="w-9 h-9 bg-gray-800 rounded-lg flex items-center justify-center hover:bg-green-500/20 transition-all"
                       >
-                        <Github className="w-4 h-4 text-gray-400 hover:text-green-400" />
+                        <Instagram className="w-4 h-4 text-gray-400 hover:text-green-400" />
                       </a>
                     </div>
                   </CardContent>
